@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Walking & Weight Tracker 2027</title>
+
+<style>
+:root {
+  --primary:#10b981;
+  --dark:#065f46;
+  --light:#d1fae5;
+  --bg:#f3f8f5;
+  --card:#ffffff;
+  --text:#263b32;
+  --muted:#82938a;
+  --border:#e4eee8;
+  --red:#ef7272;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,"Tahoma",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header {
+  background:linear-gradient(135deg,#047857,#34d399);
+  color:white;
+  padding:30px 18px;
+  text-align:center;
+}
+header h1 {margin:0;font-size:25px}
+header p {font-size:13px;opacity:.9}
+.container {
+  max-width:1000px;
+  margin:auto;
+  padding:16px;
+}
+.card {
+  background:white;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 12px #00000008;
+}
+h2 {font-size:18px;margin:0 0 15px}
+h3 {font-size:15px}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.stat {
+  background:#f0faf5;
+  padding:15px;
+  border-radius:13px;
+}
+.stat small {color:var(--muted)}
+.stat strong {
+  display:block;
+  font-size:23px;
+  color:var(--dark);
+  margin-top:7px;
+}
+input,select,button {
+  font:inherit;
+}
+input,select {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:white;
+  margin:7px 0;
+}
+button {
+  border:0;
+  background:var(--primary);
+  color:white;
+  padding:11px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+}
+button:active {transform:scale(.98)}
+.secondary {background:#e5f5ec;color:var(--dark)}
+.danger {background:#fff0f0;color:#d45d5d}
+.month-nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:15px;
+}
+.month-nav strong {font-size:17px}
+.calendar {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:5px;
+}
+.day-name {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:8px 0;
+}
+.day {
+  min-height:65px;
+  background:#f7faf8;
+  border-radius:9px;
+  padding:7px 3px;
+  text-align:center;
+  cursor:pointer;
+  border:1px solid transparent;
+}
+.day.selected {
+  border:2px solid var(--primary);
+  background:#e7f9ef;
+}
+.day.has-data {background:#e9f8ef}
+.day .number {font-size:13px;font-weight:bold}
+.day .steps {
+  font-size:10px;
+  margin-top:7px;
+  color:var(--dark);
+  word-break:break-word;
+}
+.day .dot {color:var(--primary);font-size:12px}
+.selected-info {
+  background:#f0faf5;
+  border-radius:12px;
+  padding:14px;
+  margin-top:15px;
+}
+.row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.row > * {flex:1}
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:12px;
+}
+th,td {
+  padding:11px 7px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+th {background:#f0faf5;color:var(--dark)}
+.positive {color:#059669;font-weight:bold}
+.negative {color:#dc6262;font-weight:bold}
+.table-wrap {overflow-x:auto}
+.progress-bg {
+  height:10px;
+  background:#e8eee9;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.progress {
+  height:100%;
+  background:var(--primary);
+  width:0%;
+  transition:.3s;
+}
+.badge {
+  display:inline-block;
+  background:#e5f7ec;
+  color:#047857;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:11px;
+}
+.note {color:var(--muted);font-size:12px;line-height:1.6}
+footer {
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(min-width:650px) {
+  .stats {grid-template-columns:repeat(4,1fr)}
+  .day {min-height:85px}
+  .day .number {font-size:15px}
+  .day .steps {font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌿 My Walking & Weight Tracker</h1>
+  <p>365 Days of Walking • 2027</p>
+  <p>One step at a time, one day at a time.</p>
+</header>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <section class="card">
+    <h2>📊 ภาพรวมสุขภาพของฉัน</h2>
+    <div class="stats">
+      <div class="stat">
+        <small>ก้าวเดินสะสม</small>
+        <strong id="totalSteps">0</strong>
+      </div>
+      <div class="stat">
+        <small>เฉลี่ยก้าว / วัน</small>
+        <strong id="averageSteps">0</strong>
+      </div>
+      <div class="stat">
+        <small>น้ำหนักเริ่มต้น</small>
+        <strong id="startWeight">--</strong>
+      </div>
+      <div class="stat">
+        <small>น้ำหนักที่ลดลง</small>
+        <strong id="weightLost">--</strong>
+      </div>
+    </div>
+
+    <h3>ความสำเร็จในการบันทึกก้าวเดิน</h3>
+    <div class="progress-bg">
+      <div class="progress" id="progressBar"></div>
+    </div>
+    <p class="note" id="progressText">บันทึกแล้ว 0 / 365 วัน</p>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="card">
+    <h2>📅 ปฏิทินบันทึกก้าวเดิน 2027</h2>
+
+    <div class="month-nav">
+      <button class="secondary" onclick="changeMonth(-1)">❮</button>
+      <strong id="monthTitle"></strong>
+      <button class="secondary" onclick="changeMonth(1)">❯</button>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+    <div class="selected-info">
+      <strong id="selectedDate">เลือกวันที่</strong>
+      <p class="note">กรอกจำนวนก้าวเดินในวันที่เลือก</p>
+      <input type="number" id="stepInput" min="0"
+        placeholder="จำนวนก้าว เช่น 5000">
+
+      <button style="width:100%" onclick="saveSteps()">
+        💾 บันทึกก้าวเดิน
+      </button>
+    </div>
+    <p class="note">
+      แตะวันที่บนปฏิทินเพื่อดูหรือแก้ไขข้อมูลของวันนั้น
+    </p>
+  </section>
+
+  <!-- WEIGHT -->
+  <section class="card">
+    <h2>⚖️ บันทึกน้ำหนักทุก 7 วัน</h2>
+
+    <p class="note">
+      เริ่มชั่งน้ำหนักวันที่ 1 มกราคม 2027
+      และบันทึกทุก 7 วันจนถึง 31 ธันวาคม 2027
+      รวม 53 ครั้ง (52 ช่วงสัปดาห์)
+    </p>
+
+    <label>เลือกวันที่ชั่งน้ำหนัก</label>
+    <select id="weightDate"></select>
+
+    <label>น้ำหนัก (กิโลกรัม)</label>
+    <input type="number" id="weightInput"
+      min="0" max="500" step="0.1"
+      placeholder="เช่น 82.0">
+
+    <button style="width:100%" onclick="saveWeight()">
+      💾 บันทึกน้ำหนัก
+    </button>
+
+    <div class="selected-info">
+      <strong>ผลการเปลี่ยนแปลงน้ำหนัก</strong>
+      <p id="weightMessage" class="note">
+        เริ่มบันทึกน้ำหนักเพื่อดูผลลัพธ์
+      </p>
+    </div>
+  </section>
+
+  <!-- WEIGHT HISTORY -->
+  <section class="card">
+    <h2>📈 ประวัติน้ำหนักรายสัปดาห์</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>สัปดาห์</th>
+            <th>วันที่</th>
+            <th>น้ำหนัก</th>
+            <th>เปลี่ยนแปลง</th>
+            <th>ลด/เพิ่มสะสม</th>
+          </tr>
+        </thead>
+        <tbody id="weightTable"></tbody>
+      </table>
+    </div>
+    <p class="note">
+      ค่าติดลบหมายถึงน้ำหนักลดลง
+      ค่าบวกหมายถึงน้ำหนักเพิ่มขึ้น
+    </p>
+  </section>
+
+  <!-- MONTHLY STEPS -->
+  <section class="card">
+    <h2>🚶 สรุปก้าวเดินรายเดือน</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>เดือน</th>
+            <th>ก้าวสะสม</th>
+            <th>เฉลี่ย/วัน</th>
+            <th>วันที่บันทึก</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BACKUP -->
+  <section class="card">
+    <h2>💾 จัดการข้อมูล</h2>
+    <p class="note">
+      ข้อมูลจะถูกบันทึกไว้ในอุปกรณ์ที่ใช้เปิดเว็บไซต์
+      แนะนำให้ดาวน์โหลดไฟล์สำรองเป็นระยะ
+    </p>
+
+    <button onclick="exportData()" style="width:100%">
+      📥 ดาวน์โหลดข้อมูลสำรอง
+    </button>
+
+    <br><br>
+
+    <label>นำเข้าข้อมูลสำรอง</label>
+    <input type="file" id="importFile" accept=".json">
+    <button class="secondary" onclick="importData()" style="width:100%">
+      📤 นำเข้าข้อมูล
+    </button>
+
+    <br><br>
+
+    <button class="danger" onclick="resetData()" style="width:100%">
+      ล้างข้อมูลทั้งหมด
+    </button>
+  </section>
+
+</div>
+
+<footer>
+  MY HEALTH JOURNEY 2027 🌱<br>
+  Small Steps, Big Changes.
+</footer>
+
+<script>
+
+// ===================================
+// INITIAL SETTINGS
+// ===================================
+
+const YEAR = 2027;
+
+const months = [
+  "มกราคม","กุมภาพันธ์","มีนาคม","เมษายน",
+  "พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม",
+  "กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"
+];
+
+const days = [
+  "อาทิตย์","จันทร์","อังคาร","พุธ",
+  "พฤหัสบดี","ศุกร์","เสาร์"
+];
+
+let currentMonth = 0;
+let selectedDate = "2027-01-01";
+
+let stepsData = JSON.parse(
+  localStorage.getItem("walking2027") || "{}"
+);
+
+let weightsData = JSON.parse(
+  localStorage.getItem("weights2027") || "{}"
+);
+
+// ===================================
+// DATE FUNCTIONS
+// ===================================
+
+function dateKey(date) {
+  return date.getFullYear() + "-" +
+    String(date.getMonth()+1).padStart(2,"0") + "-" +
+    String(date.getDate()).padStart(2,"0");
+}
+
+function thaiDate(key) {
+  const d = new Date(key + "T12:00:00");
+  return d.getDate() + " " +
+    months[d.getMonth()] + " " + YEAR;
+}
+
+function allWeightDates() {
+  let result = [];
+
+  for(let i=0;i<=52;i++) {
+    let d = new Date(2027,0,1 + i*7);
+    result.push(dateKey(d));
+  }
+
+  return result;
+}
+
+// ===================================
+// CALENDAR
+// ===================================
+
+function renderCalendar() {
+
+  const calendar = document.getElementById("calendar");
+  calendar.innerHTML = "";
+
+  document.getElementById("monthTitle").textContent =
+    months[currentMonth] + " " + YEAR;
+
+  days.forEach(day => {
+    const el = document.createElement("div");
+    el.className = "day-name";
+    el.textContent = day;
+    calendar.appendChild(el);
+  });
+
+  const firstDay = new Date(YEAR,currentMonth,1).getDay();
+  const totalDays = new Date(YEAR,currentMonth+1,0).getDate();
+
+  for(let i=0;i<firstDay;i++) {
+    calendar.appendChild(document.createElement("div"));
+  }
+
+  for(let d=1;d<=totalDays;d++) {
+
+    const key = dateKey(new Date(YEAR,currentMonth,d));
+
+    const el = document.createElement("div");
+    el.className = "day";
+
+    if(key === selectedDate) el.classList.add("selected");
+
+    if(stepsData[key] !== undefined) {
+      el.classList.add("has-data");
+    }
+
+    let value = stepsData[key];
+
+    el.innerHTML = `
+      <div class="number">${d}</div>
+      ${value !== undefined
+        ? <div class="steps">${Number(value).toLocaleString()} 👣</div>
+        : `<div class="steps">-</div>`}
+    `;
+
+    el.onclick = () => selectDay(key);
+
+    calendar.appendChild(el);
+  }
+}
+
+function selectDay(key) {
+
+  selectedDate = key;
+
+  document.getElementById("selectedDate").textContent =
+    thaiDate(key);
+
+  document.getElementById("stepInput").value =
+    stepsData[key] ?? "";
+
+  renderCalendar();
+}
+
+// ===================================
+// SAVE DAILY STEPS
+// ===================================
+
+function saveSteps() {
+
+  const value = document.getElementById("stepInput").value;
+
+  if(value === "" || !Number.isFinite(Number(value)) ||
+     Number(value) < 0 || !Number.isInteger(Number(value))) {
+    alert("กรุณากรอกจำนวนก้าวเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
+    return;
+  }
+
+  stepsData[selectedDate] = Number(value);
+
+  localStorage.setItem(
+    "walking2027",
+    JSON.stringify(stepsData)
+  );
+
+  renderCalendar();
+  updateDashboard();
+
+  alert("บันทึกก้าวเดินเรียบร้อยแล้ว 💚");
+}
+
+// ===================================
+// MONTH NAVIGATION
+// ===================================
+
+function changeMonth(direction) {
+
+  currentMonth += direction;
+
+  if(currentMonth < 0) currentMonth = 11;
+  if(currentMonth > 11) currentMonth = 0;
+
+  renderCalendar();
+}
+
+// ===================================
+// WEIGHT DATE SELECTOR
+// ===================================
+
+function setupWeightDates() {
+
+  const select = document.getElementById("weightDate");
+
+  allWeightDates().forEach((date,i) => {
+
+    const option = document.createElement("option");
+
+    option.value = date;
+
+    option.textContent =
+      "สัปดาห์ที่ " + (i+1) + " - " + thaiDate(date);
+
+    select.appendChild(option);
+  });
+
+  select.onchange = showWeight;
+}
+
+// ===================================
+// SAVE WEIGHT
+// ===================================
+
+function saveWeight() {
+
+  const date = document.getElementById("weightDate").value;
+  const value = document.getElementById("weightInput").value;
+
+  if(value === "" || !Number.isFinite(Number(value)) ||
+     Number(value) <= 0 || Number(value) > 500) {
+    alert("กรุณากรอกน้ำหนักให้ถูกต้อง");
+    return;
+  }
+
+  weightsData[date] = Number(value);
+
+  localStorage.setItem(
+    "weights2027",
+    JSON.stringify(weightsData)
+  );
+
+  renderWeightTable();
+  updateDashboard();
+  showWeight();
+
+  alert("บันทึกน้ำหนักเรียบร้อยแล้ว 💚");
+}
+
+function showWeight() {
+
+  const date = document.getElementById("weightDate").value;
+
+  document.getElementById("weightInput").value =
+    weightsData[date] ?? "";
+
+  const dates = allWeightDates();
+  const index = dates.indexOf(date);
+
+  const previous = dates[index-1];
+
+  let message = "";
+
+  if(weightsData[date] === undefined) {
+    message = "ยังไม่มีข้อมูลน้ำหนักในวันที่เลือก";
+  }
+  else if(index === 0) {
+    message = "นี่คือน้ำหนักเริ่มต้นของคุณ: " +
+      weightsData[date] + " กิโลกรัม";
+  }
+  else if(weightsData[previous] === undefined) {
+    message = "บันทึกน้ำหนักแล้ว รอข้อมูลสัปดาห์ก่อนหน้าเพื่อเปรียบเทียบ";
+  }
+  else {
+
+    const diff =
+      weightsData[date] - weightsData[previous];
+
+    message = diff < 0
+      ? "🎉 ลดลง " + Math.abs(diff).toFixed(1) + " กก. จากสัปดาห์ก่อน"
+      : diff > 0
+      ? "น้ำหนักเพิ่มขึ้น " + diff.toFixed(1) + " กก. จากสัปดาห์ก่อน"
+      : "น้ำหนักคงที่จากสัปดาห์ก่อน";
+  }
+
+  document.getElementById("weightMessage").textContent =
+    message;
+}
+
+// ===================================
+// WEIGHT HISTORY TABLE
+// ===================================
+
+function renderWeightTable() {
+
+  const tbody = document.getElementById("weightTable");
+  tbody.innerHTML = "";
+
+  const dates = allWeightDates();
+
+  dates.forEach((date,i) => {
+
+    const current = weightsData[date];
+    const previous = i > 0 ? weightsData[dates[i-1]] : undefined;
+    const first = weightsData[dates[0]];
+
+    let weekly = "-";
+    let total = "-";
+
+    if(current !== undefined && previous !== undefined) {
+
+      const diff = current - previous;
+
+      weekly = (diff > 0 ? "+" : "") +
+        diff.toFixed(1) + " กก.";
+
+      weekly = <span class="${diff < 0 ? "positive" : diff > 0 ? "negative" : ""}">${weekly}</span>;
+    }
+
+    if(current !== undefined && first !== undefined) {
+
+      const diff = current - first;
+
+      total = (diff > 0 ? "+" : "") +
+        diff.toFixed(1) + " กก.";
+
+      total = <span class="${diff < 0 ? "positive" : diff > 0 ? "negative" : ""}">${total}</span>;
+    }
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${thaiDate(date)}</td>
+      <td>${current !== undefined ? current.toFixed(1) + " กก." : "-"}</td>
+      <td>${weekly}</td>
+      <td>${total}</td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ===================================
+// DASHBOARD
+// ===================================
+
+function updateDashboard() {
+
+  const values = Object.values(stepsData);
+
+  const total = values.reduce((a,b)=>a+Number(b),0);
+
+  const count = values.length;
+
+  const average = count ? Math.round(total/count) : 0;
+
+  document.getElementById("totalSteps").textContent =
+    total.toLocaleString();
+
+  document.getElementById("averageSteps").textContent =
+    average.toLocaleString();
+
+  const firstDate = allWeightDates()[0];
+  const lastDate = allWeightDates()[52];
+
+  const first = weightsData[firstDate];
+  const last = weightsData[lastDate];
+
+  document.getElementById("startWeight").textContent =
+    first !== undefined ? first.toFixed(1) + " kg" : "--";
+
+  // Show cumulative change using the latest recorded weight.
+  const recordedDates = allWeightDates().filter(
+    date => weightsData[date] !== undefined
+  );
+
+  const latestDate = recordedDates[recordedDates.length-1];
+
+  const latest = latestDate ? weightsData[latestDate] : undefined;
+
+  document.getElementById("weightLost").textContent =
+    first !== undefined && latest !== undefined
+      ? (first-latest).toFixed(1) + " kg"
+      : "--";
+
+  document.getElementById("progressBar").style.width =
+    (count/365*100) + "%";
+
+  document.getElementById("progressText").textContent =
+    "บันทึกแล้ว " + count + " / 365 วัน (" +
+    (count/365*100).toFixed(1) + "%)";
+
+  renderMonthlyTable();
+}
+
+// ===================================
+// MONTHLY SUMMARY
+// ===================================
+
+function renderMonthlyTable() {
+
+  const tbody = document.getElementById("monthlyTable");
+  tbody.innerHTML = "";
+
+  months.forEach((month,i) => {
+
+    const daysInMonth = new Date(YEAR,i+1,0).getDate();
+
+    let total = 0;
+    let count = 0;
+
+    for(let d=1;d<=daysInMonth;d++) {
+
+      const key = dateKey(new Date(YEAR,i,d));
+
+      if(stepsData[key] !== undefined) {
+        total += Number(stepsData[key]);
+        count++;
+      }
+    }
+
+    const average = count ? Math.round(total/count) : 0;
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${month}</td>
+      <td>${total.toLocaleString()}</td>
+      <td>${average.toLocaleString()}</td>
+      <td>${count}/${daysInMonth}</td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ===================================
+// BACKUP & RESTORE
+// ===================================
+
+function exportData() {
+
+  const backup = {
+    year: YEAR,
+    steps: stepsData,
+    weights: weightsData
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "My_Health_Tracker_2027.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+
+  const file = document.getElementById("importFile").files[0];
+
+  if(!file) {
+    alert("กรุณาเลือกไฟล์สำรองก่อน");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+
+    try {
+
+      const data = JSON.parse(e.target.result);
+
+      if(data.year !== YEAR ||
+         !data.steps || typeof data.steps !== "object" ||
+         !data.weights || typeof data.weights !== "object") {
+        throw new Error("Invalid backup");
+      }
+
+      if(!confirm("การนำเข้าจะแทนที่ข้อมูลปัจจุบัน ต้องการดำเนินการหรือไม่?")) return;
+
+      stepsData = data.steps;
+      weightsData = data.weights;
+
+      localStorage.setItem("walking2027",JSON.stringify(stepsData));
+      localStorage.setItem("weights2027",JSON.stringify(weightsData));
+
+      renderCalendar();
+      renderWeightTable();
+      updateDashboard();
+      showWeight();
+
+      alert("นำเข้าข้อมูลสำเร็จแล้ว 💚");
+
+    } catch(err) {
+      alert("ไฟล์ไม่ถูกต้อง หรือไม่ใช่ไฟล์สำรองของปี 2027");
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+// ===================================
+// RESET
+// ===================================
+
+function resetData() {
+
+  if(!confirm("ต้องการลบข้อมูลทั้งหมดใช่หรือไม่?")) return;
+
+  localStorage.removeItem("walking2027");
+  localStorage.removeItem("weights2027");
+
+  stepsData = {};
+  weightsData = {};
+
+  renderCalendar();
+  renderWeightTable();
+  updateDashboard();
+  showWeight();
+
+  document.getElementById("stepInput").value = "";
+  document.getElementById("weightInput").value = "";
+
+  alert("ล้างข้อมูลเรียบร้อยแล้ว");
+}
+
+// ===================================
+// START WEBSITE
+// ===================================
+
+setupWeightDates();
+renderCalendar();
+renderWeightTable();
+updateDashboard();
+selectDay("2027-01-01");
+showWeight();
+
+</script>
+</body>
+</html>
